@@ -1,0 +1,32 @@
+# Only the code, the web app and the documentation go to GitHub.
+
+# Model weights -- published on Hugging Face (and too large for GitHub)
+checkpoints/
+checkpoints_*/
+*.pt
+*.bin
+
+# Training data -- downloaded and built by the scripts, never redistributed
+data/
+
+# Generated pieces and pieces saved from the web app
+samples/
+saved/
+
+# Drafts, working notes and one-off measurement scripts
+blog/
+eval/
+BASE_PARAMS.md
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Logs and local tooling
+*.log
+.claude/
+.vscode/
+.DS_Store
+Thumbs.db

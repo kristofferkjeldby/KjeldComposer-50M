@@ -1,0 +1,11 @@
+# Training (model.py, base_train.py)
+torch
+numpy
+safetensors
+
+# Data pipeline (pdmx_filter.py, build_corpus.py, tokenizer.py for DCML tables)
+pandas
+requests
+
+# tokenizer.py, only for Humdrum (.krn) sources
+music21

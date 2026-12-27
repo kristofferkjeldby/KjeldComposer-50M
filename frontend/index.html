@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KjeldComposer</title>
+<link rel="stylesheet" href="style.css">
+<script src="vendor/Tone.js"></script>
+<script src="vendor/opensheetmusicdisplay.min.js"></script>
+</head>
+<body>
+<div class="app">
+
+<div class="card">
+  <header>
+    <div class="brand">
+      <div class="avatar">
+        <svg width="34" height="34" viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M14 9v22M14 20.5l11.5-11.5M14 20l12 11" stroke="#fff"
+                stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div class="title">KjeldComposer</div>
+      <div class="badge">50M</div>
+    </div>
+    <div id="status" class="status">connecting…</div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab on" data-tab="compose">Compose</button>
+    <button class="tab" data-tab="melodies" title="Song melodies from the melody model on their own, then harmonized with block chords">Melody</button>
+    <button class="tab" data-tab="themes" title="Openings from the theme model on their own (both hands), over a planned harmony">Theme</button>
+  </nav>
+
+  <section class="panel hidden" id="melodies">
+    <div class="row">
+      <label>Key <select id="mKey"></select></label>
+      <label>Metre
+        <select id="mTime"><option value="">Model's choice</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select>
+      </label>
+      <label>Tempo
+        <select id="mTempo"><option value="">Model's choice</option><option value="1">Largo</option><option value="2">Adagio</option>
+          <option value="3">Andante</option><option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
+      </label>
+      <label title="Higher = more adventurous, lower = safer">Temperature
+        <input id="mTemperature" type="range" min="0.5" max="1.3" step="0.05" value="1"> <span id="mTemperatureVal">1.00</span></label>
+      <label title="How strongly bar 8 closes the tune: a long last note on a tonic-chord tone (0 = off; pieces use 2)">Closing
+        <input id="mClose" type="range" min="0" max="4" step="0.5" value="2"> <span id="mCloseVal">2.0</span></label>
+    </div>
+    <div class="row buttons">
+      <button id="tuneBtn" class="primary">Write a melody</button>
+      <button id="harmBtn" disabled title="Block chords under this melody, from the harmony planner fitted to the tune (as in a piece). Press again for another harmonization">Harmonize</button>
+      <span id="tuneMsg" class="melody-msg"></span>
+    </div>
+    <div id="fitTable" class="fit hidden"></div>
+  </section>
+
+  <section class="panel hidden" id="themePanel">
+    <div class="row">
+      <label>Key <select id="tKey"></select></label>
+      <label>Metre
+        <select id="tTime"><option value="">Model's choice</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select>
+      </label>
+      <label>Tempo
+        <select id="tTempo"><option value="">Model's choice</option><option value="1">Largo</option><option value="2">Adagio</option>
+          <option value="3">Andante</option><option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
+      </label>
+      <label title="Higher = more adventurous, lower = safer">Temperature
+        <input id="tTemperature" type="range" min="0.5" max="1.3" step="0.05" value="1"> <span id="tTemperatureVal">1.00</span></label>
+    </div>
+    <div class="row buttons">
+      <button id="themeBtn" class="primary" title="A new harmony plan (I in bar 1, V in bar 4, V-I in bars 7-8, as a piece's opening) and a theme over it">Write a theme</button>
+      <button id="textureBtn" disabled title="The same harmony, written again by the theme model">New texture</button>
+      <span id="themeMsg" class="melody-msg"></span>
+    </div>
+    <div id="planTable" class="fit hidden"></div>
+  </section>
+
+  <section class="panel" id="compose">
+    <div class="row">
+      <label title="A fixed form: the harmony model plans toward its harmonic waypoints (half cadences, the move to the dominant, the return home); its section names show in the score">Form
+        <select id="form"><option value="">Free (32 bars)</option></select>
+      </label>
+      <label title="Who writes the themes. Theme model: the composer's own kind of opening (piano texture). Melody model: a song-like tune, learned from song books, harmonised to fit and accompanied by the composer">Themes
+        <select id="themes"><option value="theme">Theme model</option><option value="melody">Melody model (song tunes)</option></select>
+      </label>
+      <label>Key <select id="key"></select></label>
+      <label>Metre
+        <select id="time">
+          <option value="">Model's choice</option>
+          <option>2/4</option><option>3/4</option><option>4/4</option><option>2/2</option>
+          <option>3/8</option><option>6/8</option><option>9/8</option><option>12/8</option><option>6/4</option>
+        </select>
+      </label>
+      <label title="The tempo marking the piece starts with">Tempo
+      <select id="tempoMark">
+        <option value="">Model's choice</option>
+        <option value="1">Largo</option><option value="2">Adagio</option><option value="3">Andante</option>
+        <option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option>
+      </select>
+    </label>
+    <label title="Higher = more adventurous, lower = safer">Temperature
+        <input id="temperature" type="range" min="0.5" max="1.3" step="0.05" value="0.95">
+        <span id="temperatureVal">0.95</span>
+      </label>
+    </div>
+    <div class="row">
+      <label class="check" title="Write the first bars yourself; the model continues from there">
+        <input id="useMelody" type="checkbox"> Start from my melody</label>
+    </div>
+    <div id="melodyEditor" class="melody hidden">
+      <div class="row">
+        <div class="lengths" id="lengths" title="Length of the next note you click">
+          <button data-len="1">𝅝</button><button data-len="2">𝅗𝅥</button><button data-len="4" class="on">♩</button><button data-len="8">♪</button><button data-len="16">𝅘𝅥𝅯</button>
+          <button id="dotBtn" title="Dotted (half as long again)">·</button><button id="tripBtn" title="Triplet (two thirds as long)">3</button>
+        </div>
+        <button class="small" id="restBtn" title="Add a rest of this length">Rest</button>
+        <button class="small" id="barBtn" title="Add a bar line (optional: it checks that the bar adds up)">| Bar</button>
+        <button class="small" id="undoBtn">Undo</button>
+        <button class="small" id="clearBtn">Clear</button>
+        <button class="small" id="hearBtn" title="Listen to the melody">&#9654; Listen</button>
+        <span id="melodyMsg" class="melody-msg"></span>
+      </div>
+      <div id="keyboard" class="keyboard"></div>
+      <textarea id="melody" rows="2" spellcheck="false"
+        placeholder="Click the keys, or type: E5/4 D5/8 C5/8 D5/4 E5 E5 E5/2 | ...   (/1 /2 /4 /8 /16 lengths, . dotted, t triplet, r rest, C4 = middle C)"></textarea>
+      <div id="melodySheet" class="melody-sheet hidden"></div>
+    </div>
+    <div class="row buttons">
+      <button id="composeBtn" class="primary">Compose a piece</button>
+      <div id="progress" class="progress hidden"><div id="progressBar"></div><span id="progressText"></span></div>
+    </div>
+  </section>
+</div>
+
+<section class="card panel player" id="player">
+  <div class="row">
+    <button id="playBtn" class="round" disabled title="Play / pause (space)">&#9654;</button>
+    <button id="stopBtn" class="round" disabled title="Stop">&#9632;</button>
+    <label title="AI: a model trained on real pianists' performances ((n)ASAP). Rules: simple hand-written expression rules">Pianist
+      <select id="pianist"><option value="ai">AI</option><option value="rules">Rules</option></select>
+    </label>
+    <label>Tempo <input id="tempo" type="range" min="40" max="180" step="2" value="96"> <span id="tempoVal">96</span> ♩/min</label>
+    <label class="check"><input id="pedal" type="checkbox" checked> Pedal</label>
+    <label class="check" title="The harmonic skeleton under the bass staff: the bass note on beat 1 of each bar as a Roman numeral (I, IV, V ...), and the form's sections"><input id="showHarmony" type="checkbox"> Show harmony</label>
+    <label class="check" id="humanizeLabel" title="Rules pianist: accents, phrasing, rubato"><input id="humanize" type="checkbox" checked> Expression</label>
+    <label id="aiExprLabel" title="AI pianist: 0 = its expected (flat) performance, 1 = as varied as real pianists, 2 = exaggerated">Expression
+      <input id="aiExpr" type="range" min="0" max="2" step="0.1" value="1"> <span id="aiExprVal">1.0</span>
+    </label>
+    <button id="anotherBtn" class="small" title="The AI pianist plays it again in another pianist's style">Another pianist</button>
+    <label>Volume <input id="volume" type="range" min="-30" max="6" step="1" value="0"></label>
+    <span id="position" class="position"></span>
+  </div>
+  <div id="phrasemap" class="phrasemap" title="Bars coloured by phrase position (Bar_1 … Bar_8)"></div>
+  <div id="rolelegend" class="rolelegend"></div>
+  <div class="row meta">
+    <span id="info"></span>
+    <span id="downloads"></span>
+  </div>
+</section>
+
+<main class="card">
+  <div id="sheet" class="sheet">
+    <div class="placeholder">Compose a piece to see and hear it here.</div>
+  </div>
+</main>
+
+<footer>
+  Piano: Salamander Grand Piano V3 (Alexander Holm, CC BY 3.0) · Notation: OpenSheetMusicDisplay · Audio: Tone.js
+</footer>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
