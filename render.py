@@ -199,7 +199,7 @@ def _hairpins_and_fermatas(m21, marks, at_tick):
     return spanners
 
 
-def musicxml(ids, title="KjeldComposer"):
+def musicxml(ids, title="KjeldComposer", sub=None):
     import music21 as m21
     from music21.musicxml.m21ToXml import GeneralObjectExporter
 
@@ -210,6 +210,8 @@ def musicxml(ids, title="KjeldComposer"):
 
     score = m21.stream.Score()
     score.metadata = m21.metadata.Metadata(title=title, composer="KjeldComposer")
+    if sub:
+        score.metadata.movementName = sub          # the small line under the title
     staves = {"R": m21.stream.PartStaff(id="RH"), "L": m21.stream.PartStaff(id="LH")}
     clef_now = {"R": None, "L": None}
 

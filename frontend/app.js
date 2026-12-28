@@ -86,15 +86,17 @@ async function initStatus() {
     const s = await (await fetch("/api/status")).json();
     $("composeBtn").disabled = !s.checkpoints.length;
     const fs = $("form");
-    (s.forms || []).forEach((f) => fs.add(new Option(f.name, f.id)));
-    fs.dataset.bars = JSON.stringify(Object.fromEntries((s.forms || []).map((f) => [f.id, f.bars])));
-    fs.onchange = formChanged;
-    // defaults: a sonata in C major, 4/4, Allegro
-    if ([...fs.options].some((o) => o.value === "sonata72")) fs.value = "sonata72";
-    $("key").value = "0|major";
-    $("time").value = "4/4";
-    $("tempoMark").value = "5";
-    formChanged();
+    if (!fs.dataset.bars) {            // the first time only: this also runs when the piano has loaded
+      (s.forms || []).forEach((f) => fs.add(new Option(f.name, f.id)));
+      fs.dataset.bars = JSON.stringify(Object.fromEntries((s.forms || []).map((f) => [f.id, f.bars])));
+      fs.onchange = formChanged;
+      // defaults: a sonata in C major, 4/4, Allegro
+      if ([...fs.options].some((o) => o.value === "sonata72")) fs.value = "sonata72";
+      $("key").value = "0|major";
+      $("time").value = "4/4";
+      $("tempoMark").value = "5";
+      formChanged();
+    }
     $("status").textContent = s.checkpoints.length
       ? `ready · ${s.device.toUpperCase()}`
       : "no checkpoints found in checkpoints/";
@@ -108,7 +110,7 @@ function initSheet() {
     autoResize: true,
     backend: "svg",
     drawTitle: true,
-    drawSubtitle: false,
+    drawSubtitle: true,
     drawComposer: false,
     drawPartNames: false,
     followCursor: false,       // never scroll the page to the cursor: the listener scrolls freely
@@ -362,7 +364,7 @@ function setBusy(busy, text = "", frac = 0) {
 }
 
 // ---------------------------------------------------------------- display
-// the score, with the harmonic skeleton (Roman numerals) if "Show harmony" is ticked
+// the score, with the harmonic skeleton (Roman numerals) if "Harmony" is ticked
 async function renderScore() {
   const xml = $("showHarmony").checked && piece.musicxml_harmony ? piece.musicxml_harmony : piece.musicxml;
   await osmd.load(xml);
@@ -399,11 +401,13 @@ async function show(res) {
   if (i.seed !== undefined && i.checkpoint) parts.push(`seed ${i.seed}`, `${i.seconds}s on ${i.checkpoint} (step ${i.step})`
     + (i.harmony_model ? ` + harmony model (${i.planner})` : "") + (i.cadence_model ? " + cadence model" : ""));
   if (i.source) parts.push(`source: ${i.source}`);
-  $("info").textContent = parts.filter(Boolean).join(" · ");
+  $("info").textContent = "";
   $("downloads").innerHTML = Object.entries(res.files)
     .map(([ext, url]) => `<a href="${url}" download>${{ mid: "Score MIDI", musicxml: "MusicXML", txt: "Tokens" }[ext] || ext}</a>`)
     .join("")
-    + (res.ai ? `<a href="#" id="perfMidi" title="What the AI pianist plays (style, Expression and Tempo as set now), with velocities and sustain pedal: open it in Pianoteq or any piano plugin">AI performance MIDI</a>` : "");
+    + (res.ai ? `<a href="#" id="perfMidi" title="What the AI pianist plays (style, Expression and Tempo as set now), with velocities and sustain pedal: open it in Pianoteq or any piano plugin">AI performance MIDI</a>` : "")
+    + `<span class="infotip" id="infoTip">Info</span>`;
+  $("infoTip").title = parts.filter(Boolean).join("\n");      // the piece's facts, on mouse over
   if (res.ai) $("perfMidi").addEventListener("click", (e) => { e.preventDefault(); downloadPerformance(); });
   drawPhraseMap(perf.bars, i.roles, i.models);
   $("playBtn").disabled = false;
@@ -448,7 +452,7 @@ async function reperform(seed, newPianist = false) {
 
 function showPianist() {
   const el = $("anotherBtn");
-  if (piece && piece.ai) el.title = `Now: ${piece.ai.style_name} (style), ${piece.ai.qpm} ♩/min. Click for another pianist`;
+  if (piece && piece.ai) el.title = `Now: ${piece.ai.style_name} (style), ${piece.ai.qpm} ♩/m. Click for another pianist`;
 }
 
 const TEMPO_NAMES = ["", "Largo", "Adagio", "Andante", "Moderato", "Allegro", "Presto"];
@@ -474,11 +478,16 @@ const ROLE_NAMES = { melody: "your melody", tune: "melody model (+ composer's ac
 function drawPhraseMap(bars, roles, models) {
   const map = $("phrasemap");
   map.innerHTML = "";
+  const first = bars.findIndex((b) => b.label !== 0);     // groups of 8 bars, counted after a pickup
+  let group = null;
   bars.forEach((b, i) => {
     const s = document.createElement("span");
     s.style.setProperty("--l", b.label);
     if (b.label === 0) s.classList.add("p0");
-    if (b.label === 1 && i > 0) s.classList.add("gap");
+    if (!group || (i >= first && (i - first) % 8 === 0 && i > first)) {
+      group = document.createElement("div");
+      map.appendChild(group);
+    }
     const r = roles && roles[i];
     if (r) {
       s.classList.add(`by-${r.by}`);
@@ -493,7 +502,7 @@ function drawPhraseMap(bars, roles, models) {
     }
     s.title = lines.join("\n");
     s.onclick = () => playFrom(b.start);
-    map.appendChild(s);
+    group.appendChild(s);
   });
   const used = new Set((roles || []).map((r) => r.by));
   const legend = $("rolelegend");
@@ -751,7 +760,7 @@ function updatePosition(tick) {
   while (i + 1 < bars.length && bars[i + 1].start <= tick) i++;
   const b = bars[i];
   $("position").textContent = `bar ${i + 1} / ${bars.length} · phrase bar ${b.label || "pickup"}`;
-  const spans = $("phrasemap").children;
+  const spans = $("phrasemap").querySelectorAll("span");
   for (let j = 0; j < spans.length; j++) spans[j].classList.toggle("now", j === i && (playing || paused));
 }
 
@@ -876,7 +885,7 @@ async function previewMelody() {
   melodyInfo = r.info;
   msg.classList.remove("bad"); $("melody").classList.remove("bad");
   const keyTxt = keyName(r.info.key, r.info.mode) || `key ${r.info.key}`;
-  msg.textContent = `${keyTxt}${selKey() === "" ? " (guessed)" : ""} · ${r.info.time}${$("time").value === "" ? " (pick a Metre to change)" : ""}`
+  msg.textContent = `${keyTxt}${selKey() === "" ? " (guessed)" : ""} · ${r.info.time}`
     + ` · ${r.info.bars} bar${r.info.bars > 1 ? "s" : ""} · ${r.info.notes} notes`
     + (r.info.warnings.length ? ` · ⚠ ${r.info.warnings[0]}` : "");
   $("melodySheet").classList.remove("hidden");

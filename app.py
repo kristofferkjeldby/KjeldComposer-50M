@@ -387,7 +387,7 @@ def make_tune(params):
     stem = stem_for(f"tune{seed}" + ("h" if any(x is not None for x in steps) else ""))
     who = {"melody": nb, "melody_model": True}
     labels = [voiced[i][1] if i in voiced else "" for i in range(nb)] if voiced else None
-    res = package(out, f"KjeldComposer · tune {seed}", stem, who=who, chords=labels,
+    res = package(out, f"seed {seed}", stem, who=who, chords=labels, kind="tune",
                   models={"tune": version(os.path.join(CKPT_DIR, "melody.safetensors")),
                           "harmony": "left-to-right planner: " + version(os.path.join(CKPT_DIR, "harmony.safetensors"))})
     res["fit"] = fit_rows
@@ -438,7 +438,7 @@ def make_theme(params):
     rows = [{"bar": i + 1, "chosen": names[b["deg"]] if b.get("deg") is not None else ""}
             for i, b in enumerate(meta["bars"])]
     stem = stem_for(f"theme{seed}")
-    res = package(toks, f"KjeldComposer · theme {seed}", stem, who={"theme": G.THEME_BARS},
+    res = package(toks, f"seed {seed}", stem, who={"theme": G.THEME_BARS}, kind="theme",
                   models={"theme": version(os.path.join(CKPT_DIR, "theme.safetensors")),
                           "harmony": "left-to-right planner: " + version(os.path.join(CKPT_DIR, "harmony.safetensors"))})
     res["plan"] = rows
@@ -506,8 +506,42 @@ def roles(tokens, who):
     return out
 
 
-def package(tokens, title, stem, save=True, form=None, who=None, models=None, chords=None):
-    """Everything the frontend needs for one piece."""
+def piece_title(meta, form=None, kind="piece"):
+    """A title for a piece from what it is: its form, time signature, tempo and key, as
+    "Minuet in G major". kind: "piece", "tune" (Melody tab) or "theme" (Theme tab)."""
+    import harmony as H
+    mode = meta.get("mode") or "major"
+    time, tempo = "%d/%d" % tuple(meta["time"]), meta.get("tempo") or 0
+    slow, fast = tempo in (1, 2), tempo in (5, 6)        # Largo, Adagio / Allegro, Presto
+    if kind == "tune":
+        name = "Melody"
+    elif kind == "theme":
+        name = "Theme"
+    elif form == "sonata144":
+        name = "Sonata"
+    elif form == "sonata72":
+        name = "Sonatina"
+    elif form == "aaba32":
+        name = "Song without Words"
+    elif form == "ternary48":
+        name = (("Scherzo" if fast else "Minuet") if time == "3/4"
+                else "Romance" if slow else "Intermezzo")
+    elif time == "3/4" and not slow and form == "period16":
+        name = "Waltz"
+    elif time in ("6/8", "12/8"):
+        name = "Barcarolle" if not fast else "Gigue"
+    elif form == "period16":
+        name = "Bagatelle"
+    else:                                                # a free piece: named by its tempo
+        name = {1: "Elegy" if mode == "minor" else "Nocturne", 2: "Elegy" if mode == "minor" else "Nocturne",
+                3: "Prelude", 4: "Impromptu", 5: "Etude", 6: "Toccata"}.get(tempo, "Prelude")
+    key = H.key_name(meta["key"], mode)
+    return f"{name} in {key[0]}{key[1:].replace('b', '♭', 1).replace('#', '♯', 1)}"
+
+
+def package(tokens, sub, stem, save=True, form=None, who=None, models=None, chords=None, kind="piece"):
+    """Everything the frontend needs for one piece. sub: the line under the title
+    (the seed)."""
     side = os.path.join(ROOT, G.OUT_DIR, stem + ".json")
     if save:
         tidy_up()
@@ -530,9 +564,10 @@ def package(tokens, title, stem, save=True, form=None, who=None, models=None, ch
             md = meta.get("mode") or "major"
             _, _, sig, kmode = H.picked_key([b.get("deg") for b in meta["bars"]], start - 1, src - 1, md)
             sections[start - 1] += f" ({H.key_name(meta['key'] + sig, kmode)})"
-    xml = render.musicxml(tokens, title=title)
+    title = piece_title(meta, form, kind)
+    xml = render.musicxml(tokens, title=title, sub=sub)
     return {
-        "title": title,
+        "title": title, "subtitle": sub,
         "musicxml": render.add_harmony(xml, tokens, sections, numerals_too=False) if sections else xml,
         "musicxml_harmony": render.add_harmony(xml, tokens, sections, labels=chords),   # numerals + sections
         "performance": render.performance(tokens, seed=hash(stem) % 1000),
@@ -570,7 +605,10 @@ def _run_job(job, params):
         job["state"] = "generating"
 
         def progress(bar, bars):
-            job["bar"], job["bars"] = bar, bars
+            # the parts of a piece (opening theme, second theme, body, ending) each count
+            # their own bars: the counter only ever moves forward
+            job["bar"] = max(job.get("bar", 0), bar)
+            job["bars"] = max(bars, job["bar"])
 
         seed = params.get("seed")
         seed = int(seed) if seed not in (None, "") else random.randrange(1_000_000)
@@ -628,8 +666,7 @@ def _run_job(job, params):
         elif harm is not None:
             models["harmony"] = "left-to-right planner: " + version(os.path.join(CKPT_DIR, "harmony.safetensors"))
         stem = stem_for(f"seed{seed}")
-        title = f"KjeldComposer · seed {seed}"
-        job["result"] = package(tokens, title, stem, form=form, who=who, models=models)
+        job["result"] = package(tokens, f"seed {seed}", stem, form=form, who=who, models=models)
         job["result"]["info"].update(seed=seed, seconds=round(time.time() - t0, 1),
                                      checkpoint=params["checkpoint"], step=info["iter"],
                                      cadence_model=ender is not None, harmony_model=harm is not None,
@@ -694,7 +731,7 @@ class Handler(SimpleHTTPRequestHandler):
             tokens = read_tokens(stem)
             if tokens is None:
                 return self.send_json({"error": "no such piece"}, 404)
-            return self.send_json(package(tokens, f"KjeldComposer · {stem}", stem, save=False))
+            return self.send_json(package(tokens, stem, stem, save=False))
         if url.path == "/api/perform":
             stem = os.path.basename(q.get("stem", ""))
             tokens = read_tokens(stem)

@@ -36,11 +36,11 @@
     <div class="row">
       <label>Key <select id="mKey"></select></label>
       <label>Metre
-        <select id="mTime"><option value="">Model's choice</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select>
+        <select id="mTime"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option></select>
       </label>
       <label>Tempo
-        <select id="mTempo"><option value="">Model's choice</option><option value="1">Largo</option><option value="2">Adagio</option>
-          <option value="3">Andante</option><option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
+        <select id="mTempo"><option value="1">Largo</option><option value="2">Adagio</option>
+          <option value="3">Andante</option><option value="4" selected>Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
       </label>
       <label title="Higher = more adventurous, lower = safer">Temperature
         <input id="mTemperature" type="range" min="0.5" max="1.3" step="0.05" value="1"> <span id="mTemperatureVal">1.00</span></label>
@@ -59,11 +59,11 @@
     <div class="row">
       <label>Key <select id="tKey"></select></label>
       <label>Metre
-        <select id="tTime"><option value="">Model's choice</option><option>2/4</option><option>3/4</option><option>4/4</option><option>6/8</option></select>
+        <select id="tTime"><option>2/4</option><option>3/4</option><option selected>4/4</option><option>6/8</option></select>
       </label>
       <label>Tempo
-        <select id="tTempo"><option value="">Model's choice</option><option value="1">Largo</option><option value="2">Adagio</option>
-          <option value="3">Andante</option><option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
+        <select id="tTempo"><option value="1">Largo</option><option value="2">Adagio</option>
+          <option value="3">Andante</option><option value="4" selected>Moderato</option><option value="5">Allegro</option><option value="6">Presto</option></select>
       </label>
       <label title="Higher = more adventurous, lower = safer">Temperature
         <input id="tTemperature" type="range" min="0.5" max="1.3" step="0.05" value="1"> <span id="tTemperatureVal">1.00</span></label>
@@ -82,19 +82,17 @@
         <select id="form"><option value="">Free (32 bars)</option></select>
       </label>
       <label title="Who writes the themes. Theme model: the composer's own kind of opening (piano texture). Melody model: a song-like tune, learned from song books, harmonised to fit and accompanied by the composer">Themes
-        <select id="themes"><option value="theme">Theme model</option><option value="melody">Melody model (song tunes)</option></select>
+        <select id="themes"><option value="theme">Theme model</option><option value="melody">Melody model</option></select>
       </label>
       <label>Key <select id="key"></select></label>
       <label>Metre
         <select id="time">
-          <option value="">Model's choice</option>
           <option>2/4</option><option>3/4</option><option>4/4</option><option>2/2</option>
           <option>3/8</option><option>6/8</option><option>9/8</option><option>12/8</option><option>6/4</option>
         </select>
       </label>
       <label title="The tempo marking the piece starts with">Tempo
       <select id="tempoMark">
-        <option value="">Model's choice</option>
         <option value="1">Largo</option><option value="2">Adagio</option><option value="3">Andante</option>
         <option value="4">Moderato</option><option value="5">Allegro</option><option value="6">Presto</option>
       </select>
@@ -103,8 +101,6 @@
         <input id="temperature" type="range" min="0.5" max="1.3" step="0.05" value="0.95">
         <span id="temperatureVal">0.95</span>
       </label>
-    </div>
-    <div class="row">
       <label class="check" title="Write the first bars yourself; the model continues from there">
         <input id="useMelody" type="checkbox"> Start from my melody</label>
     </div>
@@ -140,23 +136,29 @@
     <label title="AI: a model trained on real pianists' performances ((n)ASAP). Rules: simple hand-written expression rules">Pianist
       <select id="pianist"><option value="ai">AI</option><option value="rules">Rules</option></select>
     </label>
-    <label>Tempo <input id="tempo" type="range" min="40" max="180" step="2" value="96"> <span id="tempoVal">96</span> ♩/min</label>
+    <label>Tempo <input id="tempo" type="range" min="40" max="180" step="2" value="96"> <span id="tempoVal">96</span> ♩/m</label>
     <label class="check"><input id="pedal" type="checkbox" checked> Pedal</label>
-    <label class="check" title="The harmonic skeleton under the bass staff: the bass note on beat 1 of each bar as a Roman numeral (I, IV, V ...), and the form's sections"><input id="showHarmony" type="checkbox"> Show harmony</label>
-    <label class="check" id="humanizeLabel" title="Rules pianist: accents, phrasing, rubato"><input id="humanize" type="checkbox" checked> Expression</label>
+    <label class="check" title="The harmonic skeleton under the bass staff: the bass note on beat 1 of each bar as a Roman numeral (I, IV, V ...), and the form's sections"><input id="showHarmony" type="checkbox"> Harmony</label>
+    <label class="check" id="humanizeLabel" style="display:none" title="Rules pianist: accents, phrasing, rubato"><input id="humanize" type="checkbox" checked> Expression</label>
     <label id="aiExprLabel" title="AI pianist: 0 = its expected (flat) performance, 1 = as varied as real pianists, 2 = exaggerated">Expression
       <input id="aiExpr" type="range" min="0" max="2" step="0.1" value="1"> <span id="aiExprVal">1.0</span>
     </label>
-    <button id="anotherBtn" class="small" title="The AI pianist plays it again in another pianist's style">Another pianist</button>
     <label>Volume <input id="volume" type="range" min="-30" max="6" step="1" value="0"></label>
+    <button id="anotherBtn" class="small" title="The AI pianist plays it again in another pianist's style">Another pianist</button>
     <span id="position" class="position"></span>
   </div>
+</section>
+
+<section class="card panel" id="piece">
+  <details>
+  <summary>Details</summary>
   <div id="phrasemap" class="phrasemap" title="Bars coloured by phrase position (Bar_1 … Bar_8)"></div>
   <div id="rolelegend" class="rolelegend"></div>
   <div class="row meta">
     <span id="info"></span>
     <span id="downloads"></span>
   </div>
+  </details>
 </section>
 
 <main class="card">

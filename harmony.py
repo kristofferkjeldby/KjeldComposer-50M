@@ -101,8 +101,8 @@ FORMS = {
     },
     "sonata72": {
         "name": "Sonata form (72 bars)", "bars": 72,
-        "sections": {1: "Exposition: theme 1", 9: "Transition", 17: "Theme 2", 25: "Development",
-                     41: "Recapitulation: theme 1", 49: "Transition", 57: "Theme 2 (home key)",
+        "sections": {1: "Exposition", 9: "Transition", 17: "Theme 2", 25: "Development",
+                     41: "Recapitulation", 49: "Transition", 57: "Theme 2",
                      65: "Coda"},
         "points": {1: (0, 0), 4: (7, 7), 8: (0, 0), 12: (9, 8), 16: (2, 10),       # half cadence: V of the new key
                    17: (7, 3), 20: (2, 10), 24: (7, 3),                          # theme 2 in V (III), cadence there
@@ -122,9 +122,9 @@ FORMS = {
     # No waypoints in bars 57-64, so the plan is free to lead into that key.
     "sonata144": {
         "name": "Long sonata form (144 bars)", "bars": 144,
-        "sections": {1: "Exposition: theme 1", 17: "Transition", 33: "Theme 2",
+        "sections": {1: "Exposition", 17: "Transition", 33: "Theme 2",
                      49: "Development: theme 1", 65: "Development: theme 2",
-                     81: "Recapitulation: theme 1", 97: "Transition", 113: "Theme 2 (home key)",
+                     81: "Recapitulation", 97: "Transition", 113: "Theme 2",
                      129: "Coda"},
         "points": {1: (0, 0), 4: (7, 7), 8: (0, 0), 15: (7, 7), 16: (0, 0),
                    20: (5, 5), 24: (9, 8), 32: (2, 10),                          # half cadence: V of the new key
@@ -156,8 +156,8 @@ RETURN_SHIFT = {("same", "major"): 0, ("same", "minor"): 0,
                 ("develop", "major"): 7, ("develop", "minor"): 7}
 # sections of forms that are not in FORMS, for saved pieces that name them (display only)
 OLD_FORMS = {"sonata64": ("Sonata form (64 bars)",
-                          {1: "Exposition: theme 1", 9: "Transition", 17: "Theme 2", 25: "Development",
-                           41: "Recapitulation: theme 1", 49: "Transition", 57: "Theme 2 (home key)"})}
+                          {1: "Exposition", 9: "Transition", 17: "Theme 2", 25: "Development",
+                           41: "Recapitulation", 49: "Transition", 57: "Theme 2"})}
 
 
 # step of the new tonic above the home tonic -> (mode, key signature: sharps added to home's)
