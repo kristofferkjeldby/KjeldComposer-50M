@@ -10,7 +10,7 @@ app_file: app.py
 license: mit
 models:
   - kristofferkjeldby/KjeldComposer-50M
-short_description: A small transformer that composes classical piano scores
+short_description: Compose classical piano scores using a 50M transformer model
 ---
 
 # KjeldComposer 50M
