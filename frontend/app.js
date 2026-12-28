@@ -401,7 +401,6 @@ async function show(res) {
   if (i.seed !== undefined && i.checkpoint) parts.push(`seed ${i.seed}`, `${i.seconds}s on ${i.checkpoint} (step ${i.step})`
     + (i.harmony_model ? ` + harmony model (${i.planner})` : "") + (i.cadence_model ? " + cadence model" : ""));
   if (i.source) parts.push(`source: ${i.source}`);
-  $("info").textContent = "";
   $("downloads").innerHTML = Object.entries(res.files)
     .map(([ext, url]) => `<a href="${url}" download>${{ mid: "Score MIDI", musicxml: "MusicXML", txt: "Tokens" }[ext] || ext}</a>`)
     .join("")
