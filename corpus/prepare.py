@@ -12,7 +12,7 @@ same work in one group), so no version of a val/test piece is seen in training.
 Train is augmented with every transposition (-6..+5 semitones) that stays on
 the piano; val/test are kept in the original key so their loss is comparable.
 
-  python prepare.py [--val 0.05] [--test 0.05] [--seed 1337]
+  python -m corpus.prepare [--val 0.05] [--test 0.05] [--seed 1337]
 """
 
 import argparse

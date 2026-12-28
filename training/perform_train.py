@@ -1,7 +1,7 @@
 """
 Train the AI pianist (perform.PerfNet) on data/perform/{train,val}.pt.
 
-  python perform_train.py [--steps 6000] [--batch 32]
+  python -m training.perform_train [--steps 6000] [--batch 32]
 
 Each training example is a random window of perform.WINDOW consecutive notes
 from one performance, transposed by a random -3..+3 semitones (pitch feature

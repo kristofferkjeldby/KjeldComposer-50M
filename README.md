@@ -70,20 +70,20 @@ and its licence.
 
 ```
 # 1. Fetch the sources and build the corpus
-python fetch_sources.py
-python pdmx_filter.py
-python fetch_mutopia.py
-python songs_filter.py
-python build_corpus.py
-python prepare.py
+python -m corpus.fetch_sources
+python -m corpus.pdmx_filter
+python -m corpus.fetch_mutopia
+python -m corpus.songs_filter
+python -m corpus.build_corpus
+python -m corpus.prepare
 
 # 2. The composer (about 30 minutes on one rented GPU)
-python base_train.py
+python -m training.base_train
 
 # 3. The fine-tuned models
-python cadence_train.py --init checkpoints/composer.safetensors
-python theme_train.py   --init checkpoints/composer.safetensors
-python melody_train.py  --init checkpoints/theme.safetensors
+python -m training.cadence_train --init checkpoints/composer.safetensors
+python -m training.theme_train   --init checkpoints/composer.safetensors
+python -m training.melody_train  --init checkpoints/theme.safetensors
 
 # 4. The planners and the chord table
 python harmony.py train
@@ -92,8 +92,8 @@ python harmony_diffusion.py train
 python harmonize.py build
 
 # 5. The pianist
-python perform_data.py
-python perform_train.py
+python -m corpus.perform_data
+python -m training.perform_train
 ```
 
 The composer and the fine-tuning scripts write `best.safetensors` into their own output
@@ -110,7 +110,12 @@ folder; copy it to `checkpoints/` under the name in the table above.
 | `harmonize.py` | Chords for a melody |
 | `perform.py` | The pianist model |
 | `render.py` | MusicXML and MIDI output |
+| `melody.py` | A melody typed in the web app, as tokens |
+| `checkpoint.py` | Reads and writes the model files |
 | `app.py`, `frontend/` | The web app |
+| `corpus/` | Downloads the scores, filters them and builds the training data |
+| `training/` | Trains the composer, the fine-tuned models and the pianist |
+| `space/` | The wrapper that runs the web app as a Hugging Face Space |
 
 ## Limits
 

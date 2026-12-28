@@ -4,7 +4,7 @@ recorded performance, the score notes in playing order (repeats unfolded), the
 model's input features (perform.features) and what the pianist did with each
 note (perform.TARGETS).
 
-  python perform_data.py        -> data/perform/{train,val}.pt + summary
+  python -m corpus.perform_data        -> data/perform/{train,val}.pt + summary
 
 How the targets are measured:
   - onset groups: all score notes starting together. A group's performed time is

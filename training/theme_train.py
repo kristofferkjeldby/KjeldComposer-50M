@@ -2,8 +2,8 @@
 The theme model: a copy of the composer, fine-tuned to write a piece's opening theme
 -- its first 8 bars (plus a pickup bar, if any).
 
-    python theme_train.py --init checkpoints/composer.safetensors            # -> checkpoints_theme/best.safetensors
-    python theme_train.py --init checkpoints/composer.safetensors --smoke    # a few steps, to test
+    python -m training.theme_train --init checkpoints/composer.safetensors            # -> checkpoints_theme/best.safetensors
+    python -m training.theme_train --init checkpoints/composer.safetensors --smoke    # a few steps, to test
 
 Why: the composer's openings are figuration rather than
 themes. Against real openings it writes too stepwise a melody (16 % leaps vs 26 %),

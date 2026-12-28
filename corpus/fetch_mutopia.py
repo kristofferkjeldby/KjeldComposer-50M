@@ -1,7 +1,7 @@
 """
 Download the Mutopia Project's solo piano scores as score-MIDI (data/sources/mutopia).
 
-  python fetch_mutopia.py
+  python -m corpus.fetch_mutopia
 
 Mutopia (https://www.mutopiaproject.org) typesets public-domain music in LilyPond
 and publishes each piece as LilyPond source, PDF and MIDI under Public Domain,

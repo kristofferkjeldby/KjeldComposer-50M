@@ -2,8 +2,8 @@
 The melody model: writes a tune -- an opening theme's melody alone, one note at a time
 -- learned from song books.
 
-    python melody_train.py --init checkpoints/theme.safetensors            # -> checkpoints_melody/best.safetensors
-    python melody_train.py --init checkpoints/theme.safetensors --smoke    # a few steps, to test
+    python -m training.melody_train --init checkpoints/theme.safetensors            # -> checkpoints_melody/best.safetensors
+    python -m training.melody_train --init checkpoints/theme.safetensors --smoke    # a few steps, to test
 
 Why: the composer is good at transitions and figuration but weak at themes (
 too stepwise, too even, no restatement, no breathing). Song books are full of short,

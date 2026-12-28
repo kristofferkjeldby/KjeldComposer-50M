@@ -29,7 +29,7 @@ beats), as not pianistic.
 Output: data/corpus/corpus.jsonl, one piece per line, with
   id, source, license, composer, era, title, path, n_notes, n_tokens, group, tokens
 
-  python build_corpus.py            (uses all CPU cores)
+  python -m corpus.build_corpus            (uses all CPU cores)
 """
 
 import glob
@@ -153,7 +153,7 @@ def collect():
 
     cat = os.path.join(SRC, "mutopia", "catalogue.csv")
     if os.path.exists(cat):
-        from pdmx_filter import easy_baroque
+        from corpus.pdmx_filter import easy_baroque
         for r in pd.read_csv(cat, dtype=str).fillna("").itertuples(index=False):
             era = MUTOPIA_ERAS.get(r.style.strip().lower())
             if era is None or (era == "baroque" and not easy_baroque({"title": f"{r.title} {r.opus}"})):
@@ -208,7 +208,7 @@ def main():
             if (k + 1) % 250 == 0:
                 print(f"  tokenized {k + 1}/{len(items)}")
 
-    import texture
+    from corpus import texture
     for r in done:
         if "error" not in r and texture.chorale(r["tokens"]):
             r["error"] = "chorale texture (texture.chorale)"

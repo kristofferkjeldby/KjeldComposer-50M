@@ -5,7 +5,7 @@ folders (no git history; each gets a SOURCE.txt naming the repo and commit).
 A folder that already exists is left alone. See SOURCES.md for authors,
 licences and citations.
 
-  python fetch_sources.py
+  python -m corpus.fetch_sources
 
 PDMX is handled separately by pdmx_filter.py (it streams from Zenodo).
 """

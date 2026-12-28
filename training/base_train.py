@@ -5,18 +5,18 @@ autocast on GPU, gradient clipping, early stopping on val loss, and console / ev
 checkpoint cadences measured in seconds.
 
 Run prepare.py once first. Then:
-    python base_train.py
-    python base_train.py --debug            # also print gradient norms + weight-nudge
+    python -m training.base_train
+    python -m training.base_train --debug            # also print gradient norms + weight-nudge
                                             # magnitude at every eval
-    python base_train.py --patience 5       # allow more consecutive non-improving
+    python -m training.base_train --patience 5       # allow more consecutive non-improving
                                             # evals before stopping early (default 5)
-    python base_train.py --resume checkpoints/ckpt.safetensors
+    python -m training.base_train --resume checkpoints/ckpt.safetensors
                                             # continue an existing checkpoint -- the lr
                                             # schedule is a pure function of absolute
                                             # step, so resuming continues the curve
-    python base_train.py --smoke            # tiny model, few steps: checks the pipeline
+    python -m training.base_train --smoke            # tiny model, few steps: checks the pipeline
                                             # end to end on any machine in ~a minute
-    python base_train.py --init checkpoints/composer.safetensors --out_dir checkpoints_ft         --peak_lr 1e-4 --max_iters 1200 --micro_batch 2 --eval_iters 40
+    python -m training.base_train --init checkpoints/composer.safetensors --out_dir checkpoints_ft         --peak_lr 1e-4 --max_iters 1200 --micro_batch 2 --eval_iters 40
                                             # fine-tune a trained model on newly prepared
                                             # data (e.g. new tokens: the vocabulary grows,
                                             # old rows are kept, Next_s starts as Deg_s);

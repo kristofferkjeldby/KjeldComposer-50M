@@ -9,8 +9,8 @@ How hymn-like / non-pianistic is a piece? Per piece, from its tokens:
          together with the left hand, and at least half of them RH chords
   homo   share of RH onsets struck together with a LH note (homorhythm)
 
-    python texture.py               # per source, and the most chorale-like pieces
-    python texture.py --generated   # also the last pieces in samples/generated
+    python -m corpus.texture               # per source, and the most chorale-like pieces
+    python -m corpus.texture --generated   # also the last pieces in samples/generated
 
 chorale(): the corpus filter (build_corpus.py). Hymn / chorale settings
 (both hands striking chords together on every beat) are not pianistic, and the

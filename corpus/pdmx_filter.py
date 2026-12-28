@@ -7,7 +7,7 @@ Zenodo record: https://zenodo.org/records/15571083
 Two stages:
 
   Stage 1 (metadata only, fast):
-      python pdmx_filter.py
+      python -m corpus.pdmx_filter
     Downloads PDMX.csv (225 MB) if missing, keeps rows that are
       - a single track with MIDI program 0 (piano) -- a two-staff piano
         part is ONE track in MuseScore, so this is the piano test
@@ -19,7 +19,7 @@ Two stages:
     Writes data/pdmx/candidates.csv and prints a funnel + per-composer counts.
 
   Stage 2 (opens the actual scores):
-      python pdmx_filter.py --check-staves
+      python -m corpus.pdmx_filter --check-staves
     Streams mxl.tar.gz (1.9 GB) from Zenodo without saving the whole archive
     (or reads a local copy via --mxl-tar), opens each candidate's MusicXML and
     keeps it only if it is exactly one part, two staves, each starting in
@@ -358,7 +358,7 @@ def inspect_mxl(data):
 def stage2(args):
     cand_path = os.path.join(DATA_DIR, "candidates.csv")
     if not os.path.exists(cand_path):
-        sys.exit("run stage 1 first (python pdmx_filter.py)")
+        sys.exit("run stage 1 first (python -m corpus.pdmx_filter)")
     cand = pd.read_csv(cand_path)
     wanted = {p.lstrip("./"): i for i, p in zip(cand.index, cand["mxl"])}
     print(f"checking {len(wanted):,} candidates")

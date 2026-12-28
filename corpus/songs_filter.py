@@ -2,7 +2,7 @@
 Piano arrangements of songs from PDMX: a clear right-hand melody over a left-hand
 accompaniment (data/pdmx/songs.csv, used by build_corpus.py as source "songs").
 
-    python songs_filter.py            # stage 1 (metadata), stage 2 (scores), cleanup
+    python -m corpus.songs_filter            # stage 1 (metadata), stage 2 (scores), cleanup
 
 Copyright: PDMX uploads are marked public domain / CC0 by their uploaders, but an
 arrangement of a song is still covered by the song's own copyright. So only songs
@@ -73,7 +73,7 @@ def stage1():
 
 def stage2(cand):
     sys.argv = sys.argv[:1]
-    import pdmx_filter as PF
+    from corpus import pdmx_filter as PF
     wanted = {p.lstrip("./"): i for i, p in zip(cand.index, cand.mxl)}
     reasons, rows = collections.Counter(), []
     with tarfile.open(os.path.join(DATA, "mxl.tar.gz"), "r|gz") as tar:

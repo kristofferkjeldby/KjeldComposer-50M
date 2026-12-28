@@ -2,8 +2,8 @@
 The cadence model: a copy of the composer,
 fine-tuned to write the last 8 bars of a piece -- its closing cadence.
 
-    python cadence_train.py --init checkpoints/composer.safetensors            # -> checkpoints_cadence/best.safetensors
-    python cadence_train.py --init checkpoints/composer.safetensors --smoke    # a few steps, to test
+    python -m training.cadence_train --init checkpoints/composer.safetensors            # -> checkpoints_cadence/best.safetensors
+    python -m training.cadence_train --init checkpoints/composer.safetensors --smoke    # a few steps, to test
 
 Why: the composer sees ~109M tokens of music, but only one ending per piece (2,242
 pieces, times their transpositions). Endings are a small share of what it learns, and
